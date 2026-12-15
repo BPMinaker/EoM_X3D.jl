@@ -1,4 +1,4 @@
-function x3d_motion(time, lcn, rtn, grp, x3d)
+function x3d_motion(time, lcn, rtn, grp, x3d, camera = false)
     ## Copyright (C) 2005, Bruce Minaker
     ## This file is intended for use with Octave.
     ## x3d_motion.m is free software; you can redistribute it and/or modify it
@@ -15,9 +15,9 @@ function x3d_motion(time, lcn, rtn, grp, x3d)
 
     m = length(time)
 
-    pstn = join([join(string.(lcn[:,i]), " ") for i in 1:m], ",\n")
-    rntn = join([join(string.(rtn[:,i]), " ") for i in 1:m], ",\n")
-    tme = join(string.(time), ",\n")
+    pstn = join([join(lcn[:,i], " ") for i in 1:m], ",\n")
+    rntn = join([join(rtn[:,i], " ") for i in 1:m], ",\n")
+    tme = join(time, ",\n")
 
 s = """
 <PositionInterpolator DEF='IDt$(grp)' keyValue='

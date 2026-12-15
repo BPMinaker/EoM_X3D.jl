@@ -1,59 +1,46 @@
-function x3d_ifs(; pstn=[0, 0, 0], rotn=[0, 0, 10], vert=[[0, 0, 0] [1, 0, 0] [1, 1, 0] [0, 1, 0]], faces=[0, 1, 2, 3, -1])
+function x3d_ifs(; pstn=[0.0, 0.0, 0.0], rotn=[0.0, 0.0, 1.0, 0.0],
+                   vert=[[0.0, 0.0, 0.0] [1.0, 0.0, 0.0] [1.0, 1.0, 0.0] [0.0, 1.0, 0.0]],
+                   faces=[0, 1, 2, 3, -1], col=[0.3, 0.4, 0.9], tran=0.0)
 
-    ## Copyright (C) 2017 Bruce Minaker
-    ##
-    ## This program is free software; you can redistribute it and/or modify it
-    ## under the terms of the GNU General Public License as published by the
-    ## Free Software Foundation; either version 2, or (at your option) any
-    ## later version.
-    ##
-    ## This is distributed in the hope that it will be useful, but WITHOUT
-    ## ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-    ## FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-    ## for more details.
-    ##
+    per_face_colors = size(col,2) > 1
+    face_count = count(==(-1), faces)
 
-    tran = 0
-    col = [0.3, 0.4, 0.9]
-    cs = join(string.(col), " ")
-
-
-    i = 1
-    while i <= nargin
-        tmp = varargin[i]
-        i += 1
-        if tmp == "col"
-            col = varargin[i]
-            i += 1
-        elseif tmp == "tran"
-            tran = varargin[i]
-            i += 1
-        end
+    if per_face_colors
+        color_values = join([join(col[:, j], " ") for j in axes(col, 2)], ", ")
+        color_indices = face_count == 0 ? "" : join(0:(face_count - 1), " ")
+        material_colors = "emissiveColor='0 0 0' diffuseColor='1 1 1'"
+        color_node = "<Color color='$(color_values)'></Color>"
+        color_attributes = "colorPerVertex='false' colorIndex='$(color_indices)'"
+    else
+        cs = join(col, " ")
+        material_colors = "emissiveColor='$(cs)' diffuseColor='$(cs)'"
+        color_node = ""
+        color_attributes = ""
     end
 
     s = ""
     n = size(pstn, 2)
 
     for i in 1:n
-        ps = join(string.(pstn[:,i]), " ")
-        rs = join(string.(rotn[:,i]), " ")
+        ps = join(pstn[:, i], " ")
+        rs = join(rotn[:, i], " ")
+        tran_s = tran > 0 ? " transparency='$(tran)'" : ""
 
-        if tran > 0
-            tran_s = " transparency=$(tran[i])"  # something broken here? 
-        else
-            tran_s = ""
-        end
-    s *= """
+        coord_idx = join([join(faces[:, j], " ") for j in axes(faces, 2)], "\n")
+        pts = join([join(vert[:, j], " ") for j in axes(vert, 2)], ",\n")
+
+        s *= """
 <Transform translation='$(ps)' rotation='$(rs)'>
  <Shape>
   <Appearance>
-   <Material  emissiveColor='$(cs)' diffuseColor='$(cs)'$(tran_s)/>
+   <Material $(material_colors)$(tran_s)></Material>
   </Appearance>
-  <IndexedFaceSet coordIndex='$(join([join(faces[:, j], " ") for j in axes(faces, 2)], ""))'>
-   <Coordinate point='$(join([join(vert[:, j], " ") for j in axes(vert, 2)], ""))'/>
+  <IndexedFaceSet coordIndex='$(coord_idx)' solid='false' $(color_attributes)>
+   <Coordinate point='$(pts)'></Coordinate>
+   $(color_node)
   </IndexedFaceSet>
  </Shape>
-</Transform>"""
+</Transform>\n"""
     end
-    s
+    return s
 end
